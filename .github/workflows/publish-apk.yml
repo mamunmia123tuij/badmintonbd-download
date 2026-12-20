@@ -19,6 +19,7 @@ jobs:
       FILENAME: ${{ inputs.filename }}
       SIZE: ${{ inputs.size }}
       GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,6 +42,25 @@ jobs:
               --title "3D Badminton BD $TAG" \
               --notes "3D Badminton BD Android APK $TAG"
           fi
+
+      - name: Checkout default branch (for latest.json)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: site
+
+      - name: Update latest.json on default branch
+        run: |
+          SIZE_BYTES=$(stat -c%s "$FILENAME")
+          URL="https://github.com/$REPO/releases/download/v$VERSION/$FILENAME"
+          cd site
+          printf '{"version":"%s","name":"%s","size":%s,"url":"%s","updated_at":"%s"}\n' \
+            "$VERSION" "$FILENAME" "$SIZE_BYTES" "$URL" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > latest.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add latest.json
+          git commit -m "Update latest.json for v$VERSION" || echo "no changes"
+          git push origin HEAD
 
       - name: Cleanup branch
         if: always()
