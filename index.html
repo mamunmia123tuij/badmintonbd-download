@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>3D Badminton BD — APK ডাউনলোড</title>
+<meta name="description" content="বাংলাদেশের নিজের 3D ব্যাডমিন্টন গেম। গ্রামের মাঠ, ধানক্ষেত, পাহাড়ি এলাকা আর Indoor কোর্টে খেলো। Android APK ডাউনলোড করো।" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#050f0a; --bg2:#081a10; --panel:rgba(255,255,255,.045);
+    --line:rgba(255,255,255,.10); --ink:#f2f7f3; --muted:#a7bcae;
+    --green:#00e676; --green2:#00b35c; --red:#f42a41; --gold:#ffc94d;
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Hind Siliguri",system-ui,sans-serif; line-height:1.65;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    overflow-x:hidden;
+  }
+  .num{font-family:"Rajdhani","Hind Siliguri",sans-serif; letter-spacing:.02em}
+  a{color:inherit}
+  button{font-family:inherit; cursor:pointer; min-height:40px}
+  .wrap{max-width:1160px; margin:0 auto; padding:0 20px}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    background:rgba(5,15,10,.82); backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar .wrap{display:flex; align-items:center; gap:14px; height:62px}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:700; font-size:1.05rem; text-decoration:none}
+  .brand .mark{
+    width:36px;height:36px;border-radius:50%; flex:none; position:relative;
+    background:radial-gradient(circle at 50% 50%, var(--red) 0 34%, #006a4e 35% 100%);
+    border:2px solid rgba(255,255,255,.25);
+  }
+  .brand small{display:block; font-size:.68rem; color:var(--muted); font-weight:500; line-height:1.1}
+  .topnav{margin-left:auto; display:flex; gap:4px; align-items:center}
+  .topnav a{padding:10px 12px; text-decoration:none; color:var(--muted); font-weight:600; font-size:.95rem; border-radius:10px}
+  .topnav a:hover{color:var(--ink); background:var(--panel)}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:10px;
+    border:0; border-radius:14px; padding:14px 26px; font-weight:700; font-size:1.05rem;
+    text-decoration:none; transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-download{
+    background:linear-gradient(135deg,#00f07f,#00a651); color:#03210f;
+    box-shadow:0 10px 34px rgba(0,230,118,.35);
+  }
+  .btn-download:hover{box-shadow:0 14px 44px rgba(0,230,118,.5); transform:translateY(-2px)}
+  .btn-ghost{background:var(--panel); color:var(--ink); border:1px solid var(--line)}
+  .btn-ghost:hover{background:rgba(255,255,255,.09)}
+  .btn-sm{padding:9px 18px; font-size:.95rem; border-radius:11px}
+  .btn svg{flex:none}
+  .btn[aria-disabled="true"]{filter:saturate(.55)}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative; padding:64px 0 30px; overflow:hidden}
+  .hero::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(720px 420px at 85% -10%, rgba(0,230,118,.20), transparent 65%),
+      radial-gradient(560px 380px at -10% 30%, rgba(244,42,65,.13), transparent 65%),
+      linear-gradient(180deg, var(--bg2), var(--bg) 78%);
+  }
+  .hero .wrap{position:relative}
+  .hero-grid{display:grid; grid-template-columns:1.05fr .95fr; gap:44px; align-items:center}
+  .live-pill{
+    display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px;
+    background:rgba(0,230,118,.10); border:1px solid rgba(0,230,118,.35);
+    color:#7dffb8; font-weight:600; font-size:.9rem;
+  }
+  .live-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--green); animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  h1{
+    font-size:clamp(2.1rem,5vw,3.7rem); line-height:1.12; margin:18px 0 6px; font-weight:700;
+  }
+  h1 .en{font-family:"Rajdhani",sans-serif; font-weight:700; letter-spacing:.01em; display:block; font-size:1.04em}
+  h1 .hl{color:var(--green)}
+  .hero p.lead{font-size:1.16rem; color:var(--muted); max-width:34rem; margin:10px 0 26px}
+  .hero-cta{display:flex; flex-wrap:wrap; gap:14px; align-items:center}
+  .btn-hero{font-size:1.18rem; padding:17px 34px; border-radius:16px}
+  .dl-meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px}
+  .chip{
+    display:inline-flex; align-items:center; gap:7px; padding:6px 13px; border-radius:999px;
+    background:var(--panel); border:1px solid var(--line); font-size:.9rem; color:var(--muted); font-weight:600;
+  }
+  .chip b{color:var(--ink)}
+  .hero-stats{display:flex; gap:34px; margin-top:34px; flex-wrap:wrap}
+  .hstat .v{font-size:2rem; font-weight:700; line-height:1.1}
+  .hstat .v .unit{font-size:1rem; color:var(--muted)}
+  .hstat .k{color:var(--muted); font-size:.92rem; font-weight:600}
+  #totalDownloads{color:var(--green)}
+
+  /* phone mock */
+  .phone-col{display:flex; justify-content:center}
+  .phone{
+    width:min(320px,84vw); aspect-ratio:9/18.6; border-radius:42px; position:relative;
+    background:#0a0f0c; border:3px solid rgba(255,255,255,.16);
+    box-shadow:0 40px 90px rgba(0,0,0,.65), 0 0 0 8px rgba(255,255,255,.03), 0 0 90px rgba(0,230,118,.18);
+    overflow:hidden; transform:rotate(2.5deg);
+  }
+  .phone .notch{position:absolute; top:10px; left:50%; transform:translateX(-50%); width:96px; height:22px; border-radius:12px; background:#000; z-index:3}
+  .phone .screen{position:absolute; inset:0; background:linear-gradient(180deg,#7ec8e3 0%,#bfe6c8 34%,#3d9e4f 55%,#2c7a3c 100%)}
+  .phone .court{
+    position:absolute; left:50%; bottom:7%; width:76%; height:52%;
+    transform:translateX(-50%) perspective(340px) rotateX(52deg); transform-origin:bottom;
+    background:linear-gradient(180deg,#b06a35,#96531f); border:3px solid #fff; border-radius:4px;
+  }
+  .phone .court::before{content:""; position:absolute; left:50%; top:0; bottom:0; width:3px; background:#fff; transform:translateX(-50%)}
+  .phone .court::after{content:""; position:absolute; left:0; right:0; top:50%; height:3px; background:#fff}
+  .phone .net{position:absolute; left:14%; right:14%; bottom:38%; height:9%; background:repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 1px,transparent 1px 7px),repeating-linear-gradient(0deg,rgba(255,255,255,.75) 0 1px,transparent 1px 7px); border-top:4px solid #fff}
+  .phone .sun{position:absolute; top:9%; right:12%; width:44px;height:44px;border-radius:50%; background:radial-gradient(circle,#fff7cf,#ffd54d); box-shadow:0 0 34px rgba(255,213,77,.9)}
+  .phone .tree{position:absolute; bottom:44%; width:0;height:0}
+  .phone .tree::before{content:""; position:absolute; left:-26px; top:-74px; width:52px;height:52px;border-radius:50%; background:#1e6b34; box-shadow:20px 16px 0 -6px #2c8a44,-20px 16px 0 -8px #257a3a}
+  .phone .tree::after{content:""; position:absolute; left:-4px; top:-30px; width:8px;height:34px;background:#6b4423;border-radius:3px}
+  .phone .hud{
+    position:absolute; top:44px; left:50%; transform:translateX(-50%); z-index:2;
+    background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.25); border-radius:12px;
+    padding:5px 16px; font-weight:700; font-size:.95rem; white-space:nowrap;
+  }
+  .phone .hud .num{color:var(--gold); font-size:1.15rem}
+  .phone .shuttle{position:absolute; left:58%; top:34%; width:16px;height:20px; z-index:2; animation:fly 2.6s ease-in-out infinite alternate}
+  .phone .shuttle::before{content:""; position:absolute; inset:0; background:linear-gradient(180deg,#fff,#cfd8dc); clip-path:polygon(50% 0,100% 100%,0 100%)}
+  @keyframes fly{from{transform:translate(0,0) rotate(-24deg)}to{transform:translate(-86px,64px) rotate(30deg)}}
+  .phone .joy{position:absolute; left:18px; bottom:26px; width:74px;height:74px;border-radius:50%; background:rgba(255,255,255,.14); border:2px solid rgba(255,255,255,.35); z-index:2}
+  .phone .joy::after{content:""; position:absolute; left:50%; top:50%; width:32px;height:32px;border-radius:50%; background:rgba(255,255,255,.55); transform:translate(-50%,-50%)}
+  .phone .hitbtn{position:absolute; right:18px; bottom:30px; width:66px;height:66px;border-radius:50%; z-index:2;
+    background:radial-gradient(circle at 35% 30%,#ff7a8a,var(--red)); border:2px solid rgba(255,255,255,.5);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;color:#fff}
+
+  /* ---------- marquee ---------- */
+  .marquee{border-block:1px solid var(--line); background:rgba(0,230,118,.05); overflow:hidden; padding:12px 0; margin-top:44px}
+  .marquee .track{display:flex; gap:44px; width:max-content; animation:scroll 26s linear infinite; font-weight:700; color:#9fe8bd; white-space:nowrap}
+  @keyframes scroll{to{transform:translateX(-50%)}}
+
+  /* ---------- sections ---------- */
+  section{padding:66px 0 8px}
+  .sec-head{max-width:44rem; margin-bottom:30px}
+  .sec-head h2{font-size:clamp(1.7rem,4vw,2.4rem); margin:0 0 8px; line-height:1.25}
+  .sec-head p{color:var(--muted); margin:0; font-size:1.05rem}
+  .sec-head .tag{color:var(--green); font-weight:700; font-size:.95rem}
+
+  /* features */
+  .feat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+  .feat{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:24px;
+  }
+  .feat .ic{
+    width:50px;height:50px;border-radius:15px; display:flex;align-items:center;justify-content:center;
+    background:rgba(0,230,118,.12); color:var(--green); margin-bottom:14px;
+  }
+  .feat h3{margin:0 0 6px; font-size:1.16rem}
+  .feat p{margin:0; color:var(--muted)}
+
+  /* courts */
+  .court-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px}
+  .court-card{
+    border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; background:var(--panel);
+  }
+  .court-card .scene{height:150px; position:relative; overflow:hidden}
+  .court-card .scene::after{ /* mini court */
+    content:""; position:absolute; left:50%; bottom:12px; width:62%; height:58%;
+    transform:translateX(-50%) perspective(220px) rotateX(54deg); transform-origin:bottom;
+    border:2.5px solid rgba(255,255,255,.92); border-radius:3px;
+  }
+  .scene-village{background:linear-gradient(180deg,#79c7e8 0 46%,#3f9e50 47% 100%)}
+  .scene-village::after{background:linear-gradient(180deg,#b06a35,#8f5020)}
+  .scene-indoor{background:linear-gradient(180deg,#1b2a3a 0 52%,#274b63 53% 100%)}
+  .scene-indoor::after{background:linear-gradient(180deg,#1e9e6a,#147a50)}
+  .scene-paddy{background:linear-gradient(180deg,#8fd0e8 0 40%,#c9d94e 41% 72%,#7fae2e 73% 100%)}
+  .scene-paddy::after{background:linear-gradient(180deg,#a9743f,#8a5a2b)}
+  .scene-hill{background:linear-gradient(180deg,#a8d8f0 0 38%,#5b8f6e 39% 62%,#3d7a45 63% 100%)}
+  .scene-hill::after{background:linear-gradient(180deg,#37a85c,#2a8a49)}
+  .court-card .body{padding:16px 18px 18px}
+  .court-card h3{margin:0 0 4px; font-size:1.12rem}
+  .court-card p{margin:0; color:var(--muted); font-size:.96rem}
+
+  /* premium */
+  .premium{
+    border-radius:28px; padding:38px; position:relative; overflow:hidden;
+    background:linear-gradient(130deg,#12351f,#0a2415 55%,#2a1408);
+    border:1px solid rgba(255,201,77,.35);
+  }
+  .premium::before{content:""; position:absolute; inset:0; background:radial-gradient(520px 300px at 90% 0%,rgba(255,201,77,.22),transparent 65%); pointer-events:none}
+  .premium h2{margin:0 0 8px; font-size:clamp(1.6rem,4vw,2.2rem); position:relative}
+  .premium .crown{color:var(--gold)}
+  .premium p{color:#d8e6da; max-width:40rem; position:relative}
+  .premium ul{list-style:none; margin:20px 0 0; padding:0; display:grid; grid-template-columns:repeat(2,1fr); gap:12px 28px; position:relative}
+  .premium li{display:flex; gap:10px; align-items:flex-start; font-weight:600}
+  .premium li svg{flex:none; margin-top:4px; color:var(--gold)}
+
+  /* install + release */
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:26px}
+  .card h3{margin:0 0 16px; font-size:1.25rem}
+  .steps{list-style:none; margin:0; padding:0; counter-reset:step; display:grid; gap:16px}
+  .steps li{display:flex; gap:14px; align-items:flex-start}
+  .steps li::before{
+    counter-increment:step; content:counter(step,"০১২৩৪৫৬৭৮৯");
+    flex:none; width:34px;height:34px;border-radius:50%; display:flex;align-items:center;justify-content:center;
+    background:rgba(0,230,118,.14); color:var(--green); font-weight:700; border:1px solid rgba(0,230,118,.4);
+  }
+  .steps b{display:block}
+  .steps span{color:var(--muted)}
+  .rel-rows{display:grid; gap:0}
+  .rel-row{display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px dashed var(--line)}
+  .rel-row:last-child{border-bottom:0}
+  .rel-row .k{color:var(--muted); font-weight:600}
+  .rel-row .v{font-weight:700; text-align:right}
+  .rel-row .v.green{color:var(--green)}
+  .card .btn{width:100%; margin-top:18px}
+  .note{color:var(--muted); font-size:.92rem; margin:12px 0 0}
+
+  /* faq */
+  .faq{display:grid; gap:12px; max-width:52rem}
+  details{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:4px 20px}
+  summary{cursor:pointer; font-weight:700; padding:14px 0; list-style:none; display:flex; justify-content:space-between; gap:14px; align-items:center; min-height:40px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+"; color:var(--green); font-size:1.4rem; line-height:1}
+  details[open] summary::after{content:"–"}
+  details p{margin:0 0 16px; color:var(--muted)}
+
+  /* final cta + footer */
+  .final{
+    text-align:center; padding:56px 24px; border-radius:28px; margin-top:66px; position:relative; overflow:hidden;
+    background:linear-gradient(140deg,#0c2b18,#071a0f); border:1px solid rgba(0,230,118,.3);
+  }
+  .final h2{font-size:clamp(1.7rem,4.6vw,2.5rem); margin:0 0 10px}
+  .final p{color:var(--muted); margin:0 auto 26px; max-width:34rem}
+  footer{padding:44px 0 54px; color:var(--muted); font-size:.95rem}
+  footer .wrap{display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between; align-items:center}
+  footer a{color:#cfe6d6; font-weight:600; padding:8px 4px; display:inline-block}
+
+  @media (max-width:920px){
+    .hero-grid{grid-template-columns:1fr; gap:36px}
+    .feat-grid{grid-template-columns:repeat(2,1fr)}
+    .court-grid{grid-template-columns:repeat(2,1fr)}
+    .two-col{grid-template-columns:1fr}
+    .topnav a:not(.btn){display:none}
+  }
+  @media (max-width:560px){
+    .brand{font-size:.95rem; white-space:nowrap}
+    .brand small{display:none}
+    .brand .mark{width:32px;height:32px}
+    .topbar .btn-sm{padding:8px 13px; font-size:.88rem; white-space:nowrap}
+    .btn[aria-disabled="true"]{opacity:.75}
+    .feat-grid{grid-template-columns:1fr}
+    .premium{padding:26px 22px}
+    .premium ul{grid-template-columns:1fr}
+    .hero{padding-top:42px}
+    .hero-stats{gap:22px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .marquee .track,.phone .shuttle,.live-pill .dot{animation:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="3D Badminton BD">
+      <span class="mark" aria-hidden="true"></span>
+      <span>3D Badminton BD<small>বাংলাদেশের নিজের ব্যাডমিন্টন গেম</small></span>
+    </a>
+    <nav class="topnav" aria-label="প্রধান মেনু">
+      <a href="#features">ফিচার</a>
+      <a href="#courts">মাঠ</a>
+      <a href="#premium">প্রিমিয়াম</a>
+      <a class="btn btn-download btn-sm" id="navDownload" href="#download" aria-disabled="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>
+        <span id="navDownloadLabel">APK শীঘ্রই</span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ================= HERO ================= -->
+  <div class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <span class="live-pill"><span class="dot"></span> Android APK — সরাসরি এই ওয়েবসাইট থেকে ডাউনলোড</span>
+          <h1>
+            <span class="en">3D BADMINTON <span class="hl">BD</span></span>
+            গ্রামের মাঠ থেকে<br />জাতীয় কোর্ট পর্যন্ত!
+          </h1>
+          <p class="lead">
+            ধানক্ষেতের মাঝে, পাহাড়ি এলাকায়, গ্রামের মাঠে কিংবা Indoor কোর্টে —
+            নিজের হাতে খেলো আসল 3D ব্যাডমিন্টন। স্ম্যাশ, ড্রপ, ক্লিয়ার — সব শট তোমার নিয়ন্ত্রণে।
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-download btn-hero" id="heroDownload" href="#download" aria-disabled="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>
+              <span id="heroDownloadLabel">APK শীঘ্রই আসছে</span>
+            </a>
+            <a class="btn btn-ghost btn-hero" href="#courts">মাঠগুলো দেখো</a>
+          </div>
+          <div class="dl-meta">
+            <span class="chip">সাইজ <b class="num" id="apkSize">~200 MB</b></span>
+            <span class="chip">ভার্সন <b class="num" id="apkVersion">শীঘ্রই</b></span>
+            <span class="chip">Android <b>ফোনে চলবে</b></span>
+            <span class="chip"><b>সম্পূর্ণ ফ্রি</b> ডাউনলোড</span>
+          </div>
+          <div class="hero-stats">
+            <div class="hstat">
+              <div class="v num" id="totalDownloads">—</div>
+              <div class="k">মোট ডাউনলোড</div>
+            </div>
+            <div class="hstat">
+              <div class="v num">4<span class="unit"> টি</span></div>
+              <div class="k">খেলার মাঠ</div>
+            </div>
+            <div class="hstat">
+              <div class="v num">3D</div>
+              <div class="k">আসল গেমপ্লে</div>
+            </div>
+          </div>
+          <p class="note" id="downloadNote">সর্বশেষ APK আর মোট ডাউনলোড সংখ্যা এই পেজে নিজে থেকেই আপডেট হয়।</p>
+        </div>
+
+        <div class="phone-col" aria-hidden="true">
+          <div class="phone">
+            <div class="screen">
+              <div class="sun"></div>
+              <div class="tree" style="left:16%"></div>
+              <div class="tree" style="right:12%; transform:scale(.8)"></div>
+              <div class="court"></div>
+              <div class="net"></div>
+              <div class="shuttle"></div>
+              <div class="hud">তুমি <span class="num">10</span> — <span class="num">10</span> CPU</div>
+              <div class="joy"></div>
+              <div class="hitbtn">HIT</div>
+            </div>
+            <div class="notch"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="marquee" aria-hidden="true">
+      <div class="track" id="marqueeTrack">
+        <span>গ্রামের মাঠ</span><span>ধানক্ষেতের মাঝে</span><span>পাহাড়ি এলাকা</span><span>Indoor কোর্ট</span>
+        <span>জাম্প স্ম্যাশ</span><span>কুয়াশা ও বৃষ্টি</span><span>দিন — বিকেল — রাত</span><span>মাল্টিপ্লেয়ার</span>
+        <span>প্রিমিয়ামে সব ফ্রি</span><span>মোবাইল কন্ট্রোল</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FEATURES ================= -->
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="tag">গেমে যা যা আছে</div>
+        <h2>ফিচারসমূহ</h2>
+        <p>বাংলাদেশের মাটির গন্ধ মাখা ব্যাডমিন্টন — কিন্তু খেলাটা একদম আসল নিয়মে, নিজের হাতে।</p>
+      </div>
+      <div class="feat-grid">
+        <article class="feat">
+          <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6"/></svg></div>
+          <h3>৪টি আলাদা মাঠ</h3>
+          <p>গ্রামের মাঠ, ধানক্ষেতের মাঝে মাটির পিচ, পাহাড়ি এলাকায় সবুজ ঘাসের পিচ আর Indoor কোর্ট — প্রতিটা মাঠের আলাদা পরিবেশ।</p>
+        </article>
+        <article class="feat">
+          <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg></div>
+          <h3>নিজের হাতে আসল খেলা</h3>
+          <p>অটো-রান নেই — নিজে দৌড়ে শাটলককের কাছে যাও, ঠিক মুহূর্তে সুইং করো। আগে মারলে মিস, দেরি করলেও মিস। ক্লিয়ার, ড্রপ আর জাম্প স্ম্যাশ!</p>
+        </article>
+        <article class="feat">
+          <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M16 5.4a3.2 3.2 0 0 1 0 5.9M17.8 15.3c1.6.7 2.6 2.3 2.9 4.7"/></svg></div>
+          <h3>মাল্টিপ্লেয়ার ম্যাচ</h3>
+          <p>রুম কোড দিয়ে বন্ধুকে ডাকো, অনলাইনে মুখোমুখি লড়ো। কে আসল চ্যাম্পিয়ন, মাঠেই প্রমাণ হোক।</p>
+        </article>
+        <article class="feat">
+          <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M17.5 18a4.5 4.5 0 0 0 .4-8.97A6 6 0 0 0 6.2 10.6 4 4 0 0 0 7 18h10.5ZM8 21v.01M12 21v.01M16 21v.01"/></svg></div>
+          <h3>আবহাওয়া ও সময়</h3>
+          <p>দিন, বিকেল, রাত — তার ওপর হালকা কুয়াশা, ঘন কুয়াশা এমনকি বৃষ্টি। ফ্লাডলাইটের নিচে রাতের ম্যাচের মজাই আলাদা।</p>
+        </article>
+        <article class="feat">
+          <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
+          <h3>মোবাইল কন্ট্রোল</h3>
+          <p>জয়স্টিক দিয়ে দৌড়, বড় HIT / DROP / SMASH বাটন, ক্যামেরা বদলানোর অপশন — ফোনে খেলার জন্যই সাজানো।</p>
+        </article>
+        <article class="feat">
+          <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l2.5 5.3 5.5.7-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.7L12 3Z"/></svg></div>
+          <h3>ক্যারিয়ার, শপ ও কয়েন</h3>
+          <p>ম্যাচ জিতে কয়েন কামাও, লেভেল বাড়াও, নতুন র‍্যাকেট-জার্সি-ক্যারেক্টার কেনো। Google লগইনে তোমার প্রগ্রেস ক্লাউডে সেভ থাকবে।</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= COURTS ================= -->
+  <section id="courts">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="tag">কোথায় খেলবে?</div>
+        <h2>৪টি মাঠ, ৪ রকম অনুভূতি</h2>
+        <p>গেমে ঢুকলেই পছন্দের মাঠ বেছে ম্যাচ শুরু করা যাবে।</p>
+      </div>
+      <div class="court-grid">
+        <article class="court-card">
+          <div class="scene scene-village" aria-hidden="true"></div>
+          <div class="body">
+            <h3>গ্রামের মাঠ</h3>
+            <p>গাছের ছায়া, মাটির কোর্ট, বিকেলের রোদ — যেখান থেকে সবার ব্যাডমিন্টন শুরু।</p>
+          </div>
+        </article>
+        <article class="court-card">
+          <div class="scene scene-paddy" aria-hidden="true"></div>
+          <div class="body">
+            <h3>ধানক্ষেতের মাঝে</h3>
+            <p>চারদিকে সোনালি ধান, মাঝখানে মাটির পিচে চুনের লাইন। একদম বাংলার ছবি।</p>
+          </div>
+        </article>
+        <article class="court-card">
+          <div class="scene scene-hill" aria-hidden="true"></div>
+          <div class="body">
+            <h3>পাহাড়ি এলাকা</h3>
+            <p>পাইন গাছ আর পাহাড়ের কোলে সবুজ ঘাসের পিচ — ঠান্ডা হাওয়ায় জমজমাট ম্যাচ।</p>
+          </div>
+        </article>
+        <article class="court-card">
+          <div class="scene scene-indoor" aria-hidden="true"></div>
+          <div class="body">
+            <h3>Indoor কোর্ট</h3>
+            <p>ফ্লাডলাইট আর প্রফেশনাল কোর্ট — টুর্নামেন্টের আসল উত্তেজনা এখানেই।</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PREMIUM ================= -->
+  <section id="premium">
+    <div class="wrap">
+      <div class="premium">
+        <h2><span class="crown">প্রিমিয়াম</span> হলে সবকিছু ফ্রি!</h2>
+        <p>প্রিমিয়াম প্লেয়ারদের জন্য শপের সব আইটেম আর সব মাঠ সম্পূর্ণ ফ্রি — একটা কয়েনও কাটবে না। যা ক্লেইম করবে, তা তোমার অ্যাকাউন্টে থেকে যাবে সব ডিভাইসে।</p>
+        <ul>
+          <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg>সব র‍্যাকেট ও জার্সি ফ্রি</li>
+          <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg>প্রিমিয়াম ক্যারেক্টার ফ্রি</li>
+          <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg>সব প্রিমিয়াম মাঠ আনলক</li>
+          <li><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg>কয়েন খরচ ছাড়াই ক্লেইম, স্থায়ীভাবে তোমার</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DOWNLOAD ================= -->
+  <section id="download">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="tag" id="downloadTag">ডাউনলোড</div>
+        <h2>APK ডাউনলোড ও ইনস্টল</h2>
+        <p id="downloadIntro">Play Store ছাড়াই সরাসরি এই ওয়েবসাইট থেকে ডাউনলোড হবে। প্রথম APK রিলিজ হলেই বাটন চালু হয়ে যাবে।</p>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h3>কীভাবে ইনস্টল করবে</h3>
+          <ol class="steps">
+            <li><div><b>APK ডাউনলোড করো</b><span id="installStep1">রিলিজ হলেই সবুজ ডাউনলোড বাটন চালু হবে। ফাইলটা প্রায় ২০০ MB, Wi-Fi থাকলে ভালো হয়।</span></div></li>
+            <li><div><b>ডাউনলোড করা ফাইলে চাপ দাও</b><span>ফোনের Downloads ফোল্ডার থেকে APK ফাইলটা খোলো।</span></div></li>
+            <li><div><b>“Allow” / অনুমতি দাও</b><span>ব্রাউজার থেকে ইনস্টলের অনুমতি চাইলে Allow চাপো — এটা Play Store-এর বাইরের সব অ্যাপের ক্ষেত্রেই লাগে।</span></div></li>
+            <li><div><b>খেলা শুরু!</b><span>ইনস্টল শেষে গেম খুলে মাঠ বেছে START MATCH চাপো।</span></div></li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>রিলিজ তথ্য</h3>
+          <div class="rel-rows">
+            <div class="rel-row"><span class="k">সর্বশেষ ভার্সন</span><span class="v num" id="relVersion">শীঘ্রই আসছে</span></div>
+            <div class="rel-row"><span class="k">APK সাইজ</span><span class="v num" id="relSize">~200 MB</span></div>
+            <div class="rel-row"><span class="k">মোট ডাউনলোড</span><span class="v green num" id="relDownloads">—</span></div>
+            <div class="rel-row"><span class="k">প্ল্যাটফর্ম</span><span class="v">Android</span></div>
+            <div class="rel-row"><span class="k">দাম</span><span class="v green">সম্পূর্ণ ফ্রি</span></div>
+          </div>
+          <a class="btn btn-download btn-hero" id="mainDownload" href="#download" aria-disabled="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>
+            <span id="mainDownloadLabel">প্রথম রিলিজ শীঘ্রই আসছে</span>
+          </a>
+          <p class="note" id="relNote">নতুন ভার্সন এলেই ডাউনলোড লিংক, ভার্সন আর মোট ডাউনলোড সংখ্যা এই পেজে নিজে থেকে বদলে যাবে।</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="tag">জিজ্ঞাসা</div>
+        <h2>সাধারণ প্রশ্ন</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>গেমটা কি সত্যিই ফ্রি?</summary>
+          <p>হ্যাঁ, APK ডাউনলোড ও খেলা সম্পূর্ণ ফ্রি। প্রিমিয়াম নিলে শপের সব আইটেম আর মাঠ কয়েন ছাড়াই ফ্রি পাওয়া যায়।</p>
+        </details>
+        <details>
+          <summary>APK সাইজ ২০০ MB কেন?</summary>
+          <p>3D মাঠ, গাছপালা, ক্যারেক্টার আর টেক্সচারসহ পুরো গেমটাই APK-র ভেতরে থাকে, যাতে ইনস্টলের পর আলাদা করে আর কিছু নামাতে না হয়।</p>
+        </details>
+        <details>
+          <summary>ইনস্টলের সময় “Allow” চাইছে কেন?</summary>
+          <p>Play Store-এর বাইরে থেকে APK ইনস্টল করলে Android এই অনুমতি চায়। শুধু এই ওয়েবসাইট থেকেই ডাউনলোড করো, অন্য কোথাও থেকে নয়।</p>
+        </details>
+        <details>
+          <summary>বন্ধুর সাথে খেলা যাবে?</summary>
+          <p>যাবে — মাল্টিপ্লেয়ারে রুম কোড দিয়ে বন্ধুকে ডেকে অনলাইনে ম্যাচ খেলা যায়।</p>
+        </details>
+        <details>
+          <summary>নতুন ভার্সন এলে কীভাবে পাব?</summary>
+          <p>এই ওয়েবসাইটেই নতুন APK আসবে। উপরে সর্বশেষ ভার্সন আর মোট ডাউনলোড সবসময় দেখা যাবে — মাঝে মাঝে এসে দেখে যেও।</p>
+        </details>
+      </div>
+
+      <div class="final">
+        <h2>মাঠ ডাকছে, র‍্যাকেট হাতে নাও!</h2>
+        <p id="finalText">গ্রামের মাঠ হোক বা Indoor কোর্ট — পরের স্ম্যাশটা তোমার। APK রিলিজ হলেই এখান থেকে ডাউনলোড করে খেলা শুরু করতে পারবে।</p>
+        <a class="btn btn-download btn-hero" id="finalDownload" href="#download" aria-disabled="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>
+          <span id="finalDownloadLabel">APK শীঘ্রই আসছে</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><b style="color:var(--ink)">3D Badminton BD</b> — বাংলাদেশের নিজের ব্যাডমিন্টন গেম</div>
+    <div>
+      <a href="#features">ফিচার</a> ·
+      <a href="#courts">মাঠ</a> ·
+      <a href="#download">ডাউনলোড</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     রিলিজ কনফিগ — নতুন APK GitHub Releases-এ আপলোড করলেই
+     এই পেজ নিজে থেকে সর্বশেষ ভার্সন, সাইজ আর মোট ডাউনলোড
+     সংখ্যা দেখাবে। Repo বদলালে শুধু এই দুইটা লাইন বদলাও।
+     ============================================================ */
+  var RELEASE = {
+    owner: "bangla-badmintonbd",
+    repo: "badmintonbd-download"
+  };
+
+  var bnNum = function(n){ return Number(n).toLocaleString("bn-BD"); };
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* marquee: duplicate track for seamless loop */
+  var track = $("marqueeTrack");
+  track.innerHTML += track.innerHTML;
+
+  /* ---------- Auto download link (শুধু GitHub Releases) ----------
+     GitHub-এ Release publish করে APK drag-drop করলেই এই পেজ
+     নিজে থেকে সর্বশেষ APK ধরে নেয়: ডাউনলোড বাটনে
+     browser_download_url, ভার্সনে tag, সাইজ MB-তে, আর মোট
+     ডাউনলোড = সব release-এর সব APK asset-এর download_count যোগফল।
+     কোনো APK না থাকলে "শীঘ্রই আসছে" দেখায়। */
+  var linkEnabled = false;   /* কোনো আসল APK লিংক বসেছে কিনা */
+
+  function fetchJSON(url, headers){
+    var opts = { headers: headers || {} };
+    var timer = null;
+    if(window.AbortController){
+      var ctl = new AbortController();
+      opts.signal = ctl.signal;
+      timer = setTimeout(function(){ ctl.abort(); }, 8000);
+    }
+    return fetch(url, opts).then(function(r){
+      if(timer) clearTimeout(timer);
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }, function(err){
+      if(timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+
+  function showVersion(version){
+    if(!version) return;
+    var v = String(version).trim();
+    if(!v) return;
+    if(/^\d/.test(v)) v = "v" + v;
+    $("apkVersion").textContent = v;
+    $("relVersion").textContent = v;
+  }
+
+  function showSizeMB(sizeMB){
+    if(!sizeMB || !isFinite(sizeMB) || sizeMB <= 0) return;
+    var text = (Math.round(sizeMB * 10) / 10).toFixed(1).replace(/\.0$/, "") + " MB";
+    $("apkSize").textContent = text;
+    $("relSize").textContent = text;
+  }
+
+  function showTotal(total){
+    if(total === null || total === undefined || !isFinite(Number(total))) return;
+    total = Number(total);
+    $("totalDownloads").textContent = bnNum(total);
+    $("relDownloads").textContent = bnNum(total) + " বার";
+    if(linkEnabled){
+      $("downloadNote").textContent = "এখন পর্যন্ত মোট " + bnNum(total) + " বার ডাউনলোড হয়েছে।";
+    }
+  }
+
+  /* সব ডাউনলোড বাটনে একই লিংক বসিয়ে চালু করো */
+  function enableDownloads(url, version, sizeMB){
+    ["heroDownload","mainDownload","finalDownload","navDownload"].forEach(function(id){
+      var a = $(id);
+      if(a){ a.href = url; a.removeAttribute("aria-disabled"); }
+    });
+    linkEnabled = true;
+    $("heroDownloadLabel").textContent = "APK ডাউনলোড করো";
+    $("mainDownloadLabel").textContent = "APK ডাউনলোড করো";
+    $("finalDownloadLabel").textContent = "ফ্রি ডাউনলোড করো";
+    $("navDownloadLabel").textContent = "APK ডাউনলোড";
+    $("downloadTag").textContent = "এখনই নামাও";
+    $("installStep1").textContent = "সবুজ ডাউনলোড বাটনে চাপ দাও। ফাইলটা বড়, Wi-Fi থাকলে ভালো হয়।";
+    $("finalText").textContent = "গ্রামের মাঠ হোক বা Indoor কোর্ট — পরের স্ম্যাশটা তোমার। এখনই APK ডাউনলোড করে খেলা শুরু করো।";
+    $("downloadIntro").textContent = "Play Store ছাড়াই সরাসরি এই ওয়েবসাইট থেকে। ডাউনলোড বাটনে চাপ দিলেই APK নামতে শুরু করবে।";
+    $("relNote").textContent = "নতুন ভার্সন এলেই এই পেজে ডাউনলোড লিংক আর ভার্সন নিজে থেকে বদলে যাবে।";
+    showVersion(version);
+    showSizeMB(sizeMB);
+  }
+
+  function showComingSoon(total){
+    if(linkEnabled) return;
+    $("heroDownloadLabel").textContent = "APK শীঘ্রই আসছে";
+    $("mainDownloadLabel").textContent = "প্রথম রিলিজ শীঘ্রই আসছে";
+    $("finalDownloadLabel").textContent = "APK শীঘ্রই আসছে";
+    $("navDownloadLabel").textContent = "APK শীঘ্রই";
+    $("apkVersion").textContent = "শীঘ্রই";
+    $("relVersion").textContent = "শীঘ্রই আসছে";
+    $("downloadNote").textContent = "প্রথম APK রিলিজ হলেই এখানে ডাউনলোড বাটন চালু হবে আর মোট ডাউনলোড সংখ্যা লাইভ দেখা যাবে।";
+    $("relNote").textContent = "APK রিলিজ হলেই এই পেজ নিজে থেকে ডাউনলোড লিংক, ভার্সন, সাইজ আর মোট ডাউনলোড সংখ্যা দেখাবে।";
+    showTotal(typeof total === "number" ? total : 0);
+  }
+
+  /* GitHub Releases — প্রকাশিত release গুলো নতুন থেকে পুরনো,
+     প্রথম যে release-এ .apk asset পাওয়া যাবে সেটাই সর্বশেষ APK।
+     মোট ডাউনলোড = সব release-এর সব APK asset-এর যোগফল। */
+  function loadGithubRelease(){
+    var api = "https://api.github.com/repos/" + RELEASE.owner + "/" + RELEASE.repo + "/releases?per_page=100";
+    return fetchJSON(api, { "Accept": "application/vnd.github+json" })
+      .then(function(releases){
+        var published = (Array.isArray(releases) ? releases : [])
+          .filter(function(rel){ return rel && !rel.draft; })
+          .sort(function(a, b){
+            var da = Date.parse(a.published_at || a.created_at || 0) || 0;
+            var db = Date.parse(b.published_at || b.created_at || 0) || 0;
+            return db - da;   /* নতুন আগে */
+          });
+
+        var total = 0, latestApk = null, latestTag = null;
+        published.forEach(function(rel){
+          var apks = (rel.assets || []).filter(function(asset){
+            return asset && /\.apk$/i.test(asset.name || "") && asset.browser_download_url;
+          });
+          apks.forEach(function(asset){ total += asset.download_count || 0; });
+          if(!latestApk && apks.length){
+            /* এক release-এ একাধিক APK থাকলে সবচেয়ে নতুন আপলোডটাই নাও */
+            latestApk = apks.slice().sort(function(a, b){
+              var da = Date.parse(a.updated_at || a.created_at || 0) || 0;
+              var db = Date.parse(b.updated_at || b.created_at || 0) || 0;
+              return db - da;
+            })[0];
+            latestTag = rel.tag_name || rel.name;
+          }
+        });
+
+        if(latestApk){
+          enableDownloads(latestApk.browser_download_url, latestTag, latestApk.size / (1024*1024));
+          showTotal(total);
+        } else {
+          showComingSoon(total);
+        }
+      })
+      .catch(function(){
+        if(!linkEnabled){
+          showComingSoon(0);
+          $("totalDownloads").textContent = "—";
+          $("relDownloads").textContent = "—";
+          $("downloadNote").textContent = "ডাউনলোড তথ্য এখন লোড করা যাচ্ছে না — ইন্টারনেট সংযোগ দেখে পেজটা রিফ্রেশ করো।";
+        }
+      });
+  }
+  loadGithubRelease();
+
+})();
+</script>
+</body>
+</html>
