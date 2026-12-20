@@ -1,0 +1,47 @@
+name: Publish APK
+on:
+  workflow_dispatch:
+    inputs:
+      version:  { description: "Version", required: true }
+      branch:   { description: "Parts branch", required: true }
+      filename: { description: "APK file name", required: true }
+      size:     { description: "Expected size in bytes", required: true }
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+      BRANCH: ${{ inputs.branch }}
+      FILENAME: ${{ inputs.filename }}
+      SIZE: ${{ inputs.size }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+
+      - name: Join parts
+        run: |
+          cat parts/part-* > "$FILENAME"
+          ACTUAL=$(stat -c%s "$FILENAME")
+          echo "size=$ACTUAL expected=$SIZE"
+          [ "$ACTUAL" = "$SIZE" ]
+
+      - name: Publish release
+        run: |
+          TAG="v$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$FILENAME" --clobber
+          else
+            gh release create "$TAG" "$FILENAME" \
+              --title "3D Badminton BD $TAG" \
+              --notes "3D Badminton BD Android APK $TAG"
+          fi
+
+      - name: Cleanup branch
+        if: always()
+        run: git push origin --delete "$BRANCH"
