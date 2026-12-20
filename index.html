@@ -560,7 +560,8 @@
      ============================================================ */
   var RELEASE = {
     owner: "mamunmia123tuij",
-    repo: "badmintonbd-download"
+    repo: "badmintonbd-download",
+    file: "BadmintonBD.apk"
   };
 
   var bnNum = function(n){ return Number(n).toLocaleString("bn-BD"); };
@@ -695,11 +696,15 @@
         }
       })
       .catch(function(){
+        /* GitHub API না পেলেও (সীমা শেষ/নেটওয়ার্ক) ডাউনলোড বাটন চালু রাখো:
+           স্থায়ী "latest" লিংক সবসময় সর্বশেষ release-এর APK দেয়। */
         if(!linkEnabled){
-          showComingSoon(0);
+          enableDownloads("https://github.com/" + RELEASE.owner + "/" + RELEASE.repo + "/releases/latest/download/" + RELEASE.file, "", 0);
+          $("apkVersion").textContent = "সর্বশেষ";
+          $("relVersion").textContent = "সর্বশেষ";
           $("totalDownloads").textContent = "—";
           $("relDownloads").textContent = "—";
-          $("downloadNote").textContent = "ডাউনলোড তথ্য এখন লোড করা যাচ্ছে না — ইন্টারনেট সংযোগ দেখে পেজটা রিফ্রেশ করো।";
+          $("downloadNote").textContent = "ডাউনলোড বাটনে চাপ দাও — সর্বশেষ APK নামবে।";
         }
       });
   }
