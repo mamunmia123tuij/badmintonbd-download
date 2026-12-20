@@ -265,6 +265,26 @@
     .marquee .track,.phone .shuttle,.live-pill .dot{animation:none}
     html{scroll-behavior:auto}
   }
+
+  /* ---------- extras: sticky bar, toast, in-app browser notice ---------- */
+  .sticky-dl{display:none; position:fixed; left:0; right:0; bottom:0; z-index:60;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));
+    background:rgba(5,15,10,.92); backdrop-filter:blur(14px); border-top:1px solid var(--line)}
+  .sticky-dl .btn{width:100%; padding:14px 20px}
+  @media (max-width:720px){ .sticky-dl.show{display:block} footer{padding-bottom:100px} }
+  .toast{position:fixed; left:50%; bottom:92px; transform:translate(-50%,20px); opacity:0; pointer-events:none;
+    background:#0d2a1a; border:1px solid rgba(0,230,118,.45); color:var(--ink); padding:12px 18px;
+    border-radius:14px; font-weight:600; z-index:80; width:max-content; max-width:min(92vw,420px);
+    text-align:center; transition:opacity .25s, transform .25s; box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+  .iab{display:none; background:linear-gradient(90deg,rgba(255,201,77,.18),rgba(255,201,77,.08));
+    border-bottom:1px solid rgba(255,201,77,.4); color:#ffe9b0; padding:10px 0; font-size:.95rem; font-weight:600}
+  .iab.show{display:block}
+  .iab .wrap{display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap}
+  .iab button{background:var(--gold); color:#2a1d00; border:0; border-radius:10px; padding:8px 14px; font-weight:700}
+  .chip.ok{border-color:rgba(0,230,118,.45); background:rgba(0,230,118,.09)}
+  .chip.ok b{color:var(--green)}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
 </style>
 </head>
 <body>
@@ -286,6 +306,12 @@
     </nav>
   </div>
 </header>
+  <div class="iab" id="iab" role="alert">
+    <div class="wrap">
+      <span>⚠️ তুমি অ্যাপের ভেতরের ব্রাউজারে আছো (Facebook/Messenger)। এখানে APK নাও নামতে পারে — ডান-উপরের ⋮ মেনু থেকে <b>"Chrome-এ খোলো"</b> চাপো।</span>
+      <button type="button" id="copyLink">লিংক কপি করো</button>
+    </div>
+  </div>
 
 <main id="top">
   <!-- ================= HERO ================= -->
@@ -312,11 +338,12 @@
           <div class="dl-meta">
             <span class="chip">সাইজ <b class="num" id="apkSize">~200 MB</b></span>
             <span class="chip">ভার্সন <b class="num" id="apkVersion">শীঘ্রই</b></span>
+            <span class="chip" id="dateChip" style="display:none">আপডেট <b class="num" id="apkDate">—</b></span>
             <span class="chip">Android <b>ফোনে চলবে</b></span>
             <span class="chip"><b>সম্পূর্ণ ফ্রি</b> ডাউনলোড</span>
           </div>
           <div class="hero-stats">
-            <div class="hstat">
+            <div class="hstat" id="totalStat" style="display:none">
               <div class="v num" id="totalDownloads">—</div>
               <div class="k">মোট ডাউনলোড</div>
             </div>
@@ -482,7 +509,8 @@
           <div class="rel-rows">
             <div class="rel-row"><span class="k">সর্বশেষ ভার্সন</span><span class="v num" id="relVersion">শীঘ্রই আসছে</span></div>
             <div class="rel-row"><span class="k">APK সাইজ</span><span class="v num" id="relSize">~200 MB</span></div>
-            <div class="rel-row"><span class="k">মোট ডাউনলোড</span><span class="v green num" id="relDownloads">—</span></div>
+            <div class="rel-row" id="relDateRow" style="display:none"><span class="k">সর্বশেষ আপডেট</span><span class="v num" id="relDate">—</span></div>
+            <div class="rel-row" id="relDownloadsRow" style="display:none"><span class="k">মোট ডাউনলোড</span><span class="v green num" id="relDownloads">—</span></div>
             <div class="rel-row"><span class="k">প্ল্যাটফর্ম</span><span class="v">Android</span></div>
             <div class="rel-row"><span class="k">দাম</span><span class="v green">সম্পূর্ণ ফ্রি</span></div>
           </div>
@@ -549,6 +577,14 @@
   </div>
 </footer>
 
+  <div class="sticky-dl" id="stickyBar">
+    <a class="btn btn-download" id="stickyDownload" href="#download" aria-disabled="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14"/></svg>
+      <span id="stickyLabel">APK ডাউনলোড</span>
+    </a>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
 (function(){
   "use strict";
@@ -611,6 +647,8 @@
     var text = (Math.round(sizeMB * 10) / 10).toFixed(1).replace(/\.0$/, "") + " MB";
     $("apkSize").textContent = text;
     $("relSize").textContent = text;
+    $("apkSize").parentNode.classList.add("ok");
+    $("stickyLabel").textContent = "APK ডাউনলোড (" + text + ")";
   }
 
   function showTotal(total){
@@ -618,6 +656,8 @@
     total = Number(total);
     $("totalDownloads").textContent = bnNum(total);
     $("relDownloads").textContent = bnNum(total) + " বার";
+    $("totalStat").style.display = "";
+    $("relDownloadsRow").style.display = "";
     if(linkEnabled){
       $("downloadNote").textContent = "এখন পর্যন্ত মোট " + bnNum(total) + " বার ডাউনলোড হয়েছে।";
     }
@@ -625,11 +665,12 @@
 
   /* সব ডাউনলোড বাটনে একই লিংক বসিয়ে চালু করো */
   function enableDownloads(url, version, sizeMB){
-    ["heroDownload","mainDownload","finalDownload","navDownload"].forEach(function(id){
+    ["heroDownload","mainDownload","finalDownload","navDownload","stickyDownload"].forEach(function(id){
       var a = $(id);
       if(a){ a.href = url; a.removeAttribute("aria-disabled"); }
     });
     linkEnabled = true;
+    $("stickyLabel").textContent = "APK ডাউনলোড";
     $("heroDownloadLabel").textContent = "APK ডাউনলোড করো";
     $("mainDownloadLabel").textContent = "APK ডাউনলোড করো";
     $("finalDownloadLabel").textContent = "ফ্রি ডাউনলোড করো";
@@ -690,6 +731,7 @@
 
         if(latestApk){
           enableDownloads(latestApk.browser_download_url, latestTag, latestApk.size / (1024*1024));
+          showUpdated(latestApk.updated_at);
           showTotal(total);
         } else {
           showComingSoon(total);
@@ -706,9 +748,77 @@
           $("relDownloads").textContent = "—";
           $("downloadNote").textContent = "ডাউনলোড বাটনে চাপ দাও — সর্বশেষ APK নামবে।";
         }
+        hideTotals();
       });
   }
-  loadGithubRelease();
+
+  function hideTotals(){
+    $("totalStat").style.display = "none";
+    $("relDownloadsRow").style.display = "none";
+  }
+
+  function showUpdated(iso){
+    if(!iso) return;
+    var d = new Date(iso);
+    if(isNaN(d.getTime())) return;
+    var t = d.toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" });
+    $("apkDate").textContent = t;
+    $("relDate").textContent = t;
+    $("dateChip").style.display = "";
+    $("relDateRow").style.display = "";
+  }
+
+  /* সাইটের নিজের latest.json (workflow লেখে) — GitHub API-র সীমা ছাড়াই সাইজ/ভার্সন */
+  function loadLatestJson(){
+    return fetch("latest.json", { cache: "no-store" })
+      .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function(j){
+        if(!j || !j.url) throw new Error("bad latest.json");
+        enableDownloads(j.url, j.version, j.size ? j.size / (1024*1024) : 0);
+        showUpdated(j.updated_at);
+      });
+  }
+
+  /* ---------- ছোট বার্তা (toast) ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 4500);
+  }
+
+  ["heroDownload","mainDownload","finalDownload","navDownload","stickyDownload"].forEach(function(id){
+    var a = $(id);
+    if(!a) return;
+    a.addEventListener("click", function(){
+      if(a.getAttribute("aria-disabled") === "true") return;
+      toast("ডাউনলোড শুরু হচ্ছে… ফাইলটা বড়, ডাউনলোড বার দেখো।");
+    });
+  });
+
+  /* ---------- Facebook/Messenger ইত্যাদির ভেতরের ব্রাউজার ---------- */
+  if(/FBAN|FBAV|FB_IAB|Instagram|Messenger|; wv\)|Line\//i.test(navigator.userAgent || "")){
+    $("iab").classList.add("show");
+  }
+  $("copyLink").addEventListener("click", function(){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(location.href).then(function(){
+        toast("লিংক কপি হয়েছে — Chrome খুলে পেস্ট করো");
+      }, function(){ toast("কপি হয়নি, ঠিকানা বারে চেপে ধরে কপি করো"); });
+    } else {
+      toast("কপি হয়নি, ঠিকানা বারে চেপে ধরে কপি করো");
+    }
+  });
+
+  /* ---------- মোবাইলে নিচের স্থায়ী ডাউনলোড বার ---------- */
+  window.addEventListener("scroll", function(){
+    $("stickyBar").classList.toggle("show", linkEnabled && window.scrollY > 420);
+  }, { passive: true });
+
+  /* আগে latest.json, তারপর GitHub (মোট ডাউনলোড সংখ্যার জন্য) */
+  loadLatestJson().catch(function(){}).then(loadGithubRelease);
 
 })();
 </script>
